@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord - TestForge{% endblock %}
+{% block content %}
+<header class="content-header">
+    <p class="eyebrow">VUE D'ENSEMBLE</p>
+    <h2>Tableau de bord</h2>
+    <p>Suivez l'activité de génération de tests et lancez rapidement une analyse.</p>
+</header>
+<section class="metrics-grid dashboard-metrics">
+    <div class="metric"><span class="metric-value">{{ total_jobs }}</span><span class="metric-label">Analyses lancées</span></div>
+    <div class="metric"><span class="metric-value">{{ completed_jobs }}</span><span class="metric-label">Analyses terminées</span></div>
+    <div class="metric"><span class="metric-value">{{ successful_jobs }}</span><span class="metric-label">Compilations réussies</span></div>
+</section>
+<section class="card dashboard-action">
+    <div><p class="eyebrow">NOUVEAU PROJET</p><h3>Prêt à analyser un dépôt ?</h3><p>Configurez le dépôt GitHub et le modèle Ollama, puis suivez la génération en direct.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('analysis') }}">Nouvelle analyse <span aria-hidden="true">→</span></a>
+</section>
+<section class="card">
+    <h3>Dernière activité</h3>
+    {% if latest %}
+        <p><strong>{{ latest.url }}</strong></p>
+        {% if latest.result %}<p>Résultat : <span class="pill {{ 'ok' if latest.result.compile_final_ok else 'ko' }}">{{ 'Compilation réussie' if latest.result.compile_final_ok else 'Compilation en échec' }}</span></p>{% else %}<p class="muted">Cette analyse s'est terminée avec une erreur : {{ latest.error }}</p>{% endif %}
+        <a class="text-link" href="{{ url_for('history') }}">Voir tout l'historique →</a>
+    {% else %}<p class="muted">Aucune analyse n'a encore été lancée.</p>{% endif %}
+</section>
+{% endblock %}

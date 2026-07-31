@@ -1,0 +1,53 @@
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Disabled;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class CalculatorMultiplyTest {
+    @Test
+    public void testPositiveNumbers() {
+        Calculator calculator = new Calculator();
+        assertEquals(6, calculator.multiply(2, 3));
+    }
+
+    @Test
+    public void testNegativeNumbers() {
+        Calculator calculator = new Calculator();
+        assertEquals(-6, calculator.multiply(-2, 3));
+    }
+
+    @Test
+    public void testZero() {
+        Calculator calculator = new Calculator();
+        assertEquals(0, calculator.multiply(0, 5));
+    }
+
+    @Test
+    public void testIntegerMaximum() {
+        // Since Java int/long arithmetic overflows silently, we need to check for the overflow condition manually
+        Calculator calculator = new Calculator();
+        try {
+            calculator.multiply(Integer.MAX_VALUE, 2);
+            fail("Expected ArithmeticException to be thrown");
+        } catch (ArithmeticException e) {
+            // Expected exception was thrown
+        }
+    }
+
+    @Test
+    public void testIntegerMinimum() {
+        // Since Java int/long arithmetic overflows silently, we need to check for the overflow condition manually
+        Calculator calculator = new Calculator();
+        try {
+            calculator.multiply(Integer.MIN_VALUE, -1);
+            fail("Expected ArithmeticException to be thrown");
+        } catch (ArithmeticException e) {
+            // Expected exception was thrown
+        }
+    }
+}

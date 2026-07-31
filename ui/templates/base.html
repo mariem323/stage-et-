@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TestForge - Générateur de tests{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand-row brand-link" href="{{ url_for('index') }}">
+                <div class="brand-mark" aria-hidden="true">UT</div>
+                <div><p class="eyebrow">JAVA · MAVEN · JUNIT 5</p><h1>TestForge</h1></div>
+            </a>
+            <nav class="side-nav" aria-label="Navigation principale">
+                <a class="nav-link {{ 'active' if active_page == 'dashboard' else '' }}" href="{{ url_for('index') }}"><span>▦</span> Tableau de bord</a>
+                <a class="nav-link {{ 'active' if active_page == 'analysis' else '' }}" href="{{ url_for('analysis') }}"><span>⌕</span> Analyse</a>
+                <a class="nav-link {{ 'active' if active_page == 'history' else '' }}" href="{{ url_for('history') }}"><span>◷</span> Historique</a>
+            </nav>
+            {% if current_username %}
+            <div class="sidebar-user">
+                <span class="sidebar-user-name">{{ current_username }}</span>
+                <a class="text-link" href="{{ url_for('logout') }}">Déconnexion</a>
+            </div>
+            {% endif %}
+            <p class="sidebar-note">Générez et validez vos tests unitaires Java avec l'IA.</p>
+        </aside>
+        <div class="page">
+            <main>{% block content %}{% endblock %}</main>
+            <footer class="app-footer"><span>TestForge</span> · Générateur de tests unitaires assisté par IA</footer>
+        </div>
+    </div>
+</body>
+</html>

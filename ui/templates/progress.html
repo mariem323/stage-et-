@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+    <p><strong>Projet :</strong> {{ url }}</p>
+    <p><strong>Modèle :</strong> {{ model }}</p>
+
+    {% if fatal_error %}
+        <div class="alert alert-error">
+            ❌ Une erreur est survenue pendant l'exécution : {{ fatal_error }}
+        </div>
+        <details class="log-details" open>
+            <summary>📜 Journal complet</summary>
+            <pre id="log-box" class="log-box">{{ log_text }}</pre>
+        </details>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">⬅ Retour</a>
+    {% else %}
+        <p id="phase-label" class="phase-label">🚀 Démarrage...</p>
+
+        <div class="progress-track">
+            <div id="progress-bar" class="progress-fill" style="width: 3%;"></div>
+        </div>
+        <p id="progress-text" class="progress-text"></p>
+
+        <details class="log-details" open>
+            <summary>📜 Journal en direct</summary>
+            <pre id="log-box" class="log-box"></pre>
+        </details>
+    {% endif %}
+</section>
+
+<script>
+const jobId = "{{ job_id }}";
+const logBox = document.getElementById("log-box");
+const phaseLabel = document.getElementById("phase-label");
+const progressBar = document.getElementById("progress-bar");
+const progressText = document.getElementById("progress-text");
+
+const PHASES = [
+    [/Clonage du dépôt/, "📥 Clonage du dépôt Git"],
+    [/Dépôt cloné/, "📥 Dépôt cloné"],
+    [/Analyse du projet/, "🔍 Analyse du code Java"],
+    [/Génération du test \d+\/\d+/, "🧠 Génération des tests avec l'IA"],
+    [/Génération terminée/, "⚙️ Compilation finale"],
+    [/Compilation réussie|Compilation impossible/, "✅ Terminé"],
+];
+const PROGRESS_RE = /Génération du test (\d+)\/(\d+)/;
+
+if (logBox) {
+    const evtSource = new EventSource(`/stream/${jobId}`);
+
+    evtSource.onmessage = function (event) {
+        logBox.textContent += event.data + "\n";
+        logBox.scrollTop = logBox.scrollHeight;
+
+        for (const [pattern, label] of PHASES) {
+            if (pattern.test(event.data) && phaseLabel) {
+                phaseLabel.textContent = label;
+            }
+        }
+
+        const match = PROGRESS_RE.exec(event.data);
+        if (match && progressBar) {
+            const done = parseInt(match[1], 10);
+            const total = parseInt(match[2], 10);
+            const ratio = Math.min(done / Math.max(total, 1), 1) * 100;
+            progressBar.style.width = ratio + "%";
+            progressText.textContent = `${done} / ${total} tests générés`;
+        }
+    };
+
+    evtSource.addEventListener("done", function () {
+        if (progressBar) progressBar.style.width = "100%";
+        evtSource.close();
+        window.location.href = `/results/${jobId}`;
+    });
+
+    evtSource.addEventListener("failed", function () {
+        evtSource.close();
+        window.location.reload();
+    });
+
+    evtSource.onerror = function () {
+        // La connexion peut se fermer normalement à la fin du flux ; rien à faire ici.
+    };
+}
+</script>
+
+{% endblock %}

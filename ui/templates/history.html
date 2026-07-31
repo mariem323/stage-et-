@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Historique - TestForge{% endblock %}
+{% block content %}
+<header class="content-header"><p class="eyebrow">EXÉCUTIONS</p><h2>Historique</h2><p>Retrouvez les analyses réalisées depuis le démarrage de l'application.</p></header>
+{% if jobs %}
+<section class="history-list">
+{% for job in jobs %}
+    <article class="card history-item">
+        <div><h3>{{ job.url }}</h3><p class="muted">Modèle : {{ job.model }} · Durée : {{ job.duration }} s</p></div>
+        <div class="history-result">
+        {% if job.result %}
+            <span class="pill {{ 'ok' if job.result.compile_final_ok else 'ko' }}">{{ 'Réussi' if job.result.compile_final_ok else 'Échec' }}</span>
+            <p>{{ job.result.generated_count }} tests générés · {{ job.result.failed_count }} échecs</p>
+        {% else %}<span class="pill ko">Interrompu</span><p>{{ job.error }}</p>{% endif %}
+        </div>
+    </article>
+{% endfor %}
+</section>
+{% else %}<section class="card empty-state"><h3>Historique vide</h3><p>Lancez une analyse pour retrouver ici son résultat.</p><a class="btn btn-primary" href="{{ url_for('analysis') }}">Lancer une analyse</a></section>{% endif %}
+{% endblock %}

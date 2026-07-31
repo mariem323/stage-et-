@@ -1,0 +1,5 @@
+Projet analysé : Calculator.java
+Méthodes trouvées : 3
+Tests générés : 3
+Compilation : OK
+Temps : 102.51 secondes

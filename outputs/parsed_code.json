@@ -1,0 +1,46 @@
+[
+  {
+    "className": "Calculator",
+    "name": "add",
+    "returnType": "int",
+    "parameters": [
+      "int a",
+      "int b"
+    ],
+    "body": "{\r\n    return a + b;\r\n}",
+    "modifiers": [
+      "public"
+    ],
+    "annotations": []
+  },
+  {
+    "className": "Calculator",
+    "name": "subtract",
+    "returnType": "int",
+    "parameters": [
+      "int a",
+      "int b"
+    ],
+    "body": "{\r\n    return a - b;\r\n}",
+    "modifiers": [
+      "public"
+    ],
+    "annotations": []
+  },
+  {
+    "className": "Calculator",
+    "name": "multiply",
+    "returnType": "int",
+    "parameters": [
+      "int a",
+      "int b"
+    ],
+    "body": "{\r\n    return a * b;\r\n}",
+    "modifiers": [
+      "public"
+    ],
+    "annotations": [
+      "Deprecated"
+    ]
+  }
+]

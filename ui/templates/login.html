@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - TestForge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card card">
+            <div class="brand-row" style="margin-bottom:1.5rem;">
+                <div class="brand-mark" aria-hidden="true">UT</div>
+                <div><p class="eyebrow">JAVA · MAVEN · JUNIT 5</p><h1 style="font-size:1.35rem;margin:0;">TestForge</h1></div>
+            </div>
+
+            <h2 style="margin:0 0 .3rem;">Connexion</h2>
+            <p class="muted" style="margin:0 0 1.4rem;">Accède à tes analyses et lance de nouveaux tests.</p>
+
+            {% if just_registered %}
+            <div class="alert" style="color:var(--success);background:var(--success-soft);border-color:#bfe3c7;">
+                Compte créé avec succès. Tu peux te connecter.
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form class="form" id="login-form" method="POST" action="{{ url_for('login') }}" novalidate>
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" value="{{ previous_username or '' }}" autofocus>
+                <p class="field-hint" id="username-hint">Obligatoire.</p>
+
+                <label for="password" style="margin-top:1rem;">Mot de passe</label>
+                <input type="password" id="password" name="password">
+                <p class="field-hint" id="password-hint">Obligatoire.</p>
+
+                <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%;margin-top:1.4rem;">
+                    Se connecter
+                </button>
+            </form>
+
+            <p class="muted" style="margin-top:1.4rem;text-align:center;">
+                Pas encore de compte ? <a class="text-link" href="{{ url_for('register') }}">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const submitBtn = document.getElementById("submit-btn");
+        const form = document.getElementById("login-form");
+
+        const fields = [
+            { input: usernameInput, hint: document.getElementById("username-hint") },
+            { input: passwordInput, hint: document.getElementById("password-hint") },
+        ];
+
+        function validateField(field) {
+            const ok = field.input.value.trim().length > 0;
+            field.input.classList.toggle("input-valid", ok);
+            field.input.classList.toggle("input-invalid", field.input.value.length > 0 && !ok);
+            field.hint.classList.toggle("hint-ok", ok);
+            field.hint.classList.toggle("hint-error", field.input.value.length > 0 && !ok);
+            return ok;
+        }
+
+        function validateAll() {
+            const allValid = fields.map(validateField).every(Boolean);
+            submitBtn.disabled = !allValid;
+            return allValid;
+        }
+
+        fields.forEach(field => {
+            field.input.addEventListener("input", validateAll);
+            field.input.addEventListener("blur", validateAll);
+        });
+
+        form.addEventListener("submit", function (event) {
+            if (!validateAll()) {
+                event.preventDefault();
+            }
+        });
+
+        submitBtn.disabled = !(usernameInput.value && passwordInput.value);
+    })();
+    </script>
+</body>
+</html>

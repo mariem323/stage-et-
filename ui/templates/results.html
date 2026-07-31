@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="results-header">
+    <h2>📈 Résultats</h2>
+    <a class="btn btn-primary" href="{{ url_for('analysis') }}">🔄 Nouvelle analyse</a>
+</div>
+
+<nav class="tabs">
+    <button class="tab-btn active" data-tab="summary">📊 Résumé</button>
+    <button class="tab-btn" data-tab="tests">🧪 Tests générés</button>
+    <button class="tab-btn" data-tab="report">📄 Rapport complet</button>
+</nav>
+
+<section id="tab-summary" class="tab-panel active">
+    <div class="metrics-grid">
+        <div class="metric"><span class="metric-value">{{ result.method_count }}</span><span class="metric-label">Méthodes trouvées</span></div>
+        <div class="metric"><span class="metric-value">{{ result.generated_count }}</span><span class="metric-label">Tests générés</span></div>
+        <div class="metric"><span class="metric-value">{{ result.compiled_first_try_count }}</span><span class="metric-label">Compilés (1er coup)</span></div>
+        <div class="metric"><span class="metric-value">{{ result.compiled_after_correction_count }}</span><span class="metric-label">Corrigés ensuite</span></div>
+        <div class="metric"><span class="metric-value">{{ result.failed_count }}</span><span class="metric-label">Échecs</span></div>
+    </div>
+
+    <div class="card">
+        <p><strong>Projet :</strong> {{ result.project_label }}</p>
+        <p><strong>Modèle utilisé :</strong> {{ result.model }}</p>
+        <p><strong>Fichiers Java analysés :</strong> {{ result.java_file_count }}</p>
+        <p><strong>Classes analysées :</strong> {{ result.java_class_count }}</p>
+        <p>
+            <span class="pill {{ 'ok' if result.compile_final_ok else 'ko' }}">
+                {{ '✔' if result.compile_final_ok else '✘' }}
+                {{ 'Compilation finale OK' if result.compile_final_ok else 'Compilation finale en échec' }}
+            </span>
+        </p>
+        <p><strong>Temps total :</strong> {{ duration }} s</p>
+
+        <p><strong>Taux de réussite de la génération</strong></p>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: {{ success_ratio }}%;"></div>
+        </div>
+        <p class="progress-text">{{ success_ratio }} %</p>
+    </div>
+</section>
+
+<section id="tab-tests" class="tab-panel">
+    {% if not result.tests %}
+        <p>Aucun test n'a été généré.</p>
+    {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('download_tests_zip', job_id=job_id) }}">
+            ⬇️ Télécharger tous les tests (.zip)
+        </a>
+
+        <div class="filter-row">
+            <button type="button" class="filter-btn active" data-filter="all">Tous</button>
+            <button type="button" class="filter-btn" data-filter="ok">✅ Compilés</button>
+            <button type="button" class="filter-btn" data-filter="ko">❌ En échec</button>
+        </div>
+
+        {% for test in result.tests %}
+        <details class="test-item" data-status="{{ 'ok' if test.compiled else 'ko' }}">
+            <summary>{{ '✅' if test.compiled else '❌' }} {{ test.test_class_name }}</summary>
+            <pre class="code-box"><code>{{ test.code }}</code></pre>
+            <a class="btn btn-secondary btn-sm"
+               href="{{ url_for('download_test', job_id=job_id, test_class_name=test.test_class_name) }}">
+                ⬇️ Télécharger ce fichier
+            </a>
+            {% if generate_explanations and test.explanation %}
+            <div class="explanation">
+                <strong>Explication :</strong>
+                <p>{{ test.explanation }}</p>
+            </div>
+            {% endif %}
+        </details>
+        {% endfor %}
+    {% endif %}
+</section>
+
+<section id="tab-report" class="tab-panel">
+    {% if report_content %}
+        <a class="btn btn-secondary" href="{{ url_for('download_report', job_id=job_id) }}">
+            ⬇️ Télécharger le rapport (report.txt)
+        </a>
+        <pre class="code-box report-box">{{ report_content }}</pre>
+    {% else %}
+        <p>Le rapport n'a pas été trouvé.</p>
+    {% endif %}
+</section>
+
+<script>
+document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+});
+
+document.querySelectorAll(".filter-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        document.querySelectorAll(".test-item").forEach(function (item) {
+            if (filter === "all" || item.dataset.status === filter) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

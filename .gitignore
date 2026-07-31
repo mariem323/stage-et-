@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+target/
+cloned_project_*/
+outputs/explanations/*.md
+outputs/comparison_report.md
